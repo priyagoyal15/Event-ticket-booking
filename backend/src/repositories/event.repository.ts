@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 
 export interface CreateEventInput {
@@ -17,5 +18,19 @@ export const eventRepository = {
 
   create(data: CreateEventInput) {
     return prisma.event.create({ data });
+  },
+
+  findUpcoming() {
+    return prisma.event.findMany({
+      where: { dateTime: { gt: new Date() } },
+      orderBy: { dateTime: 'asc' },
+    });
+  },
+
+  search(where: Prisma.EventWhereInput) {
+    return prisma.event.findMany({
+      where,
+      orderBy: { dateTime: 'asc' },
+    });
   },
 };
