@@ -3,6 +3,7 @@ import {
   createEventSchema,
   searchEventsSchema,
   updateEventSchema,
+  addSeatsSchema,
 } from '../validators/event.validator';
 import { eventService } from '../services/event.service';
 import { AppError } from '../middlewares/errorHandler';
@@ -62,6 +63,17 @@ export const eventController = {
       const id = parseEventId(req.params.id);
       await eventService.deleteEvent(id);
       return res.status(200).json({ message: 'Event deleted successfully' });
+    } catch (err) {
+      return next(err);
+    }
+  },
+
+  async addSeats(req: Request, res: Response, next: NextFunction) {
+    try {
+      const id = parseEventId(req.params.id);
+      const { seats } = addSeatsSchema.parse(req.body);
+      const event = await eventService.addSeats(id, seats);
+      return res.status(200).json({ event });
     } catch (err) {
       return next(err);
     }

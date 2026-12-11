@@ -89,4 +89,9 @@ export const eventService = {
     await getEventOrThrow(id);
     await eventRepository.delete(id);
   },
+
+  async addSeats(id: number, seats: number) {
+    await getEventOrThrow(id);
+    return eventRepository.incrementSeats(id, seats);
+  },
 };

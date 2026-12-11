@@ -47,4 +47,11 @@ export const eventRepository = {
   delete(id: number) {
     return prisma.event.delete({ where: { id } });
   },
+
+  incrementSeats(id: number, seats: number) {
+    return prisma.event.update({
+      where: { id },
+      data: { seatsAvailable: { increment: seats } },
+    });
+  },
 };

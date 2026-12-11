@@ -44,3 +44,12 @@ export type SearchEventsDTO = z.infer<typeof searchEventsSchema>;
 export const updateEventSchema = createEventSchema.partial();
 
 export type UpdateEventDTO = z.infer<typeof updateEventSchema>;
+
+export const addSeatsSchema = z.object({
+  seats: z
+    .number()
+    .int('Seats must be an integer')
+    .positive('Seats must be greater than 0'),
+});
+
+export type AddSeatsDTO = z.infer<typeof addSeatsSchema>;
