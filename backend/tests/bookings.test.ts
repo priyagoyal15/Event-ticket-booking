@@ -61,7 +61,7 @@ describe('Milestone 7: POST /api/bookings (User)', () => {
     expect(res.status).toBe(201);
     expect(res.body.booking).toMatchObject({
       eventId: event.id,
-      seats: 3,
+      tickets: 3,
       totalPrice: 7500,
     });
 
