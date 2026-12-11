@@ -224,4 +224,117 @@ describe('Milestone 3: POST /api/events (Admin)', () => {
     expect(res.body.events[0].eventCode).toBe('EVT-UP-1');
   });
 });
+
+describe('Milestone 5: PUT /api/events/:id & DELETE /api/events/:id', () => {
+  it('allows an admin to update event details and keep the same eventCode', async () => {
+    const adminToken = await getAuthToken('ADMIN', 'admin@example.com');
+    const created = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send(validEventPayload);
+
+    const eventId = created.body.event.id;
+
+    const res = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        ...validEventPayload,
+        name: 'Coldplay Live in Delhi (Updated)',
+        ticketPrice: 3200,
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.event).toMatchObject({
+      id: eventId,
+      eventCode: validEventPayload.eventCode,
+      name: 'Coldplay Live in Delhi (Updated)',
+      ticketPrice: 3200,
+    });
+  });
+
+  it('rejects changing eventCode to one already used by another event (409)', async () => {
+    const adminToken = await getAuthToken('ADMIN', 'admin@example.com');
+
+    const first = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ ...validEventPayload, eventCode: 'EVT-CODE-1' });
+
+    const second = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ ...validEventPayload, eventCode: 'EVT-CODE-2' });
+
+    const res = await request(app)
+      .put(`/api/events/${second.body.event.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        ...validEventPayload,
+        eventCode: first.body.event.eventCode,
+      });
+
+    expect(res.status).toBe(409);
+    expect(res.body.error).toBeDefined();
+  });
+
+  it('returns 404 when updating or deleting a non-existent event ID', async () => {
+    const adminToken = await getAuthToken('ADMIN', 'admin@example.com');
+
+    const updateRes = await request(app)
+      .put('/api/events/999999')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send(validEventPayload);
+    expect(updateRes.status).toBe(404);
+    expect(updateRes.body.error).toBeDefined();
+
+    const deleteRes = await request(app)
+      .delete('/api/events/999999')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(deleteRes.status).toBe(404);
+    expect(deleteRes.body.error).toBeDefined();
+  });
+
+  it('allows an admin to delete an event', async () => {
+    const adminToken = await getAuthToken('ADMIN', 'admin@example.com');
+    const created = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send(validEventPayload);
+
+    const eventId = created.body.event.id;
+
+    const res = await request(app)
+      .delete(`/api/events/${eventId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(res.status).toBe(200);
+
+    const dbEvent = await prisma.event.findUnique({ where: { id: eventId } });
+    expect(dbEvent).toBeNull();
+  });
+
+  it('rejects non-admin users with 403 on update and delete', async () => {
+    const adminToken = await getAuthToken('ADMIN', 'admin@example.com');
+    const userToken = await getAuthToken('USER', 'user@example.com');
+
+    const created = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send(validEventPayload);
+
+    const eventId = created.body.event.id;
+
+    const updateRes = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ ...validEventPayload, name: 'Hacked Name' });
+    expect(updateRes.status).toBe(403);
+
+    const deleteRes = await request(app)
+      .delete(`/api/events/${eventId}`)
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(deleteRes.status).toBe(403);
+  });
+});
 });
