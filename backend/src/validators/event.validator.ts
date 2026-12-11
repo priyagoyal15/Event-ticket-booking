@@ -40,3 +40,7 @@ export const searchEventsSchema = z.object({
 
 export type CreateEventDTO = z.infer<typeof createEventSchema>;
 export type SearchEventsDTO = z.infer<typeof searchEventsSchema>;
+
+export const updateEventSchema = createEventSchema.partial();
+
+export type UpdateEventDTO = z.infer<typeof updateEventSchema>;

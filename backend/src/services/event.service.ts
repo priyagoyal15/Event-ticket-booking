@@ -1,7 +1,11 @@
 import { Prisma } from '@prisma/client';
 import { eventRepository } from '../repositories/event.repository';
 import { AppError } from '../middlewares/errorHandler';
-import { CreateEventDTO, SearchEventsDTO } from '../validators/event.validator';
+import {
+  CreateEventDTO,
+  SearchEventsDTO,
+  UpdateEventDTO,
+} from '../validators/event.validator';
 
 export const eventService = {
   async createEvent(input: CreateEventDTO) {
@@ -54,5 +58,34 @@ export const eventService = {
     }
 
     return eventRepository.search(where);
+  },
+
+  async updateEvent(id: number, input: UpdateEventDTO) {
+    const existingEvent = await eventRepository.findById(id);
+    if (!existingEvent) {
+      throw new AppError(404, 'Event not found');
+    }
+
+    if (input.eventCode && input.eventCode !== existingEvent.eventCode) {
+      const codeOwner = await eventRepository.findByCode(input.eventCode);
+      if (codeOwner && codeOwner.id !== id) {
+        throw new AppError(409, 'Event code already exists');
+      }
+    }
+
+    const { dateTime, ...rest } = input;
+    return eventRepository.update(id, {
+      ...rest,
+      ...(dateTime ? { dateTime: new Date(dateTime) } : {}),
+    });
+  },
+
+  async deleteEvent(id: number) {
+    const existingEvent = await eventRepository.findById(id);
+    if (!existingEvent) {
+      throw new AppError(404, 'Event not found');
+    }
+
+    await eventRepository.delete(id);
   },
 };

@@ -11,7 +11,13 @@ export interface CreateEventInput {
   seatsAvailable: number;
 }
 
+export type UpdateEventInput = Partial<CreateEventInput>;
+
 export const eventRepository = {
+  findById(id: number) {
+    return prisma.event.findUnique({ where: { id } });
+  },
+
   findByCode(eventCode: string) {
     return prisma.event.findUnique({ where: { eventCode } });
   },
@@ -32,5 +38,13 @@ export const eventRepository = {
       where,
       orderBy: { dateTime: 'asc' },
     });
+  },
+
+  update(id: number, data: UpdateEventInput) {
+    return prisma.event.update({ where: { id }, data });
+  },
+
+  delete(id: number) {
+    return prisma.event.delete({ where: { id } });
   },
 };

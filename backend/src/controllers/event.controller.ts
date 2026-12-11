@@ -2,8 +2,10 @@ import { Request, Response, NextFunction } from 'express';
 import {
   createEventSchema,
   searchEventsSchema,
+  updateEventSchema,
 } from '../validators/event.validator';
 import { eventService } from '../services/event.service';
+import { AppError } from '../middlewares/errorHandler';
 
 export const eventController = {
   async create(req: Request, res: Response, next: NextFunction) {
@@ -30,6 +32,35 @@ export const eventController = {
       const filters = searchEventsSchema.parse(req.query);
       const events = await eventService.searchEvents(filters);
       return res.status(200).json({ events });
+    } catch (err) {
+      return next(err);
+    }
+  },
+
+  async update(req: Request, res: Response, next: NextFunction) {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        throw new AppError(400, 'Invalid event ID');
+      }
+
+      const data = updateEventSchema.parse(req.body);
+      const event = await eventService.updateEvent(id, data);
+      return res.status(200).json({ event });
+    } catch (err) {
+      return next(err);
+    }
+  },
+
+  async remove(req: Request, res: Response, next: NextFunction) {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        throw new AppError(400, 'Invalid event ID');
+      }
+
+      await eventService.deleteEvent(id);
+      return res.status(200).json({ message: 'Event deleted successfully' });
     } catch (err) {
       return next(err);
     }
