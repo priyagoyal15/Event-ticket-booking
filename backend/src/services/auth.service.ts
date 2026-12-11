@@ -2,6 +2,12 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { userRepository } from '../repositories/user.repository';
 import { AppError } from '../middlewares/errorHandler';
+import { getJwtSecret } from '../config/env';
+
+function sanitizeUser<T extends { password: string }>(user: T) {
+  const { password: _, ...safeUser } = user;
+  return safeUser;
+}
 
 export const authService = {
   async register(input: { name: string; email: string; password: string }) {
@@ -19,8 +25,7 @@ export const authService = {
       role: 'USER',
     });
 
-    const { password: _, ...safeUser } = user;
-    return safeUser;
+    return sanitizeUser(user);
   },
 
   async login(input: { email: string; password: string }) {
@@ -34,14 +39,12 @@ export const authService = {
       throw new AppError(401, 'Invalid email or password');
     }
 
-    const secret = process.env.JWT_SECRET || 'test-secret';
     const token = jwt.sign(
       { userId: user.id, email: user.email, role: user.role },
-      secret,
+      getJwtSecret(),
       { expiresIn: '1d' }
     );
 
-    const { password: _, ...safeUser } = user;
-    return { token, user: safeUser };
+    return { token, user: sanitizeUser(user) };
   },
 };
