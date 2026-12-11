@@ -7,6 +7,14 @@ import {
   UpdateEventDTO,
 } from '../validators/event.validator';
 
+async function getEventOrThrow(id: number) {
+  const event = await eventRepository.findById(id);
+  if (!event) {
+    throw new AppError(404, 'Event not found');
+  }
+  return event;
+}
+
 export const eventService = {
   async createEvent(input: CreateEventDTO) {
     const existing = await eventRepository.findByCode(input.eventCode);
@@ -61,10 +69,7 @@ export const eventService = {
   },
 
   async updateEvent(id: number, input: UpdateEventDTO) {
-    const existingEvent = await eventRepository.findById(id);
-    if (!existingEvent) {
-      throw new AppError(404, 'Event not found');
-    }
+    const existingEvent = await getEventOrThrow(id);
 
     if (input.eventCode && input.eventCode !== existingEvent.eventCode) {
       const codeOwner = await eventRepository.findByCode(input.eventCode);
@@ -81,11 +86,7 @@ export const eventService = {
   },
 
   async deleteEvent(id: number) {
-    const existingEvent = await eventRepository.findById(id);
-    if (!existingEvent) {
-      throw new AppError(404, 'Event not found');
-    }
-
+    await getEventOrThrow(id);
     await eventRepository.delete(id);
   },
 };

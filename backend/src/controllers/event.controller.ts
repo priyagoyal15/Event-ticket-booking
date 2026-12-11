@@ -7,6 +7,15 @@ import {
 import { eventService } from '../services/event.service';
 import { AppError } from '../middlewares/errorHandler';
 
+function parseEventId(rawId: string | string[] | undefined): number {
+  const value = Array.isArray(rawId) ? rawId[0] : rawId;
+  const id = Number(value);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new AppError(400, 'Invalid event ID');
+  }
+  return id;
+}
+
 export const eventController = {
   async create(req: Request, res: Response, next: NextFunction) {
     try {
@@ -39,11 +48,7 @@ export const eventController = {
 
   async update(req: Request, res: Response, next: NextFunction) {
     try {
-      const id = Number(req.params.id);
-      if (!Number.isInteger(id) || id <= 0) {
-        throw new AppError(400, 'Invalid event ID');
-      }
-
+      const id = parseEventId(req.params.id);
       const data = updateEventSchema.parse(req.body);
       const event = await eventService.updateEvent(id, data);
       return res.status(200).json({ event });
@@ -54,11 +59,7 @@ export const eventController = {
 
   async remove(req: Request, res: Response, next: NextFunction) {
     try {
-      const id = Number(req.params.id);
-      if (!Number.isInteger(id) || id <= 0) {
-        throw new AppError(400, 'Invalid event ID');
-      }
-
+      const id = parseEventId(req.params.id);
       await eventService.deleteEvent(id);
       return res.status(200).json({ message: 'Event deleted successfully' });
     } catch (err) {

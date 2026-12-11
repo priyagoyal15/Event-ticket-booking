@@ -337,4 +337,76 @@ describe('Milestone 5: PUT /api/events/:id & DELETE /api/events/:id', () => {
     expect(deleteRes.status).toBe(403);
   });
 });
+
+describe('Milestone 6: POST /api/events/:id/add-seats (Admin)', () => {
+  it('allows an admin to increment seatsAvailable by { seats: 50 }', async () => {
+    const adminToken = await getAuthToken('ADMIN', 'admin@example.com');
+    const created = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send(validEventPayload);
+
+    const eventId = created.body.event.id;
+
+    const res = await request(app)
+      .post(`/api/events/${eventId}/add-seats`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ seats: 50 });
+
+    expect(res.status).toBe(200);
+    expect(res.body.event.seatsAvailable).toBe(150);
+  });
+
+  it('rejects non-admin users with 403', async () => {
+    const adminToken = await getAuthToken('ADMIN', 'admin@example.com');
+    const userToken = await getAuthToken('USER', 'user@example.com');
+
+    const created = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send(validEventPayload);
+
+    const eventId = created.body.event.id;
+
+    const res = await request(app)
+      .post(`/api/events/${eventId}/add-seats`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ seats: 50 });
+
+    expect(res.status).toBe(403);
+    expect(res.body.error).toBeDefined();
+  });
+
+  it('rejects 0, negative, or decimal seat values with 400', async () => {
+    const adminToken = await getAuthToken('ADMIN', 'admin@example.com');
+    const created = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send(validEventPayload);
+
+    const eventId = created.body.event.id;
+
+    for (const invalidSeats of [0, -10, 5.5]) {
+      const res = await request(app)
+        .post(`/api/events/${eventId}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: invalidSeats });
+
+      expect(res.status).toBe(400);
+      expect(res.body.error).toBeDefined();
+    }
+  });
+
+  it('returns 404 for an unknown event ID', async () => {
+    const adminToken = await getAuthToken('ADMIN', 'admin@example.com');
+
+    const res = await request(app)
+      .post('/api/events/999999/add-seats')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ seats: 50 });
+
+    expect(res.status).toBe(404);
+    expect(res.body.error).toBeDefined();
+  });
+});
 });
