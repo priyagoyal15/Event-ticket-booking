@@ -112,4 +112,116 @@ describe('Milestone 3: POST /api/events (Admin)', () => {
     expect(negSeatsRes.status).toBe(400);
     expect(negSeatsRes.body.error).toBeDefined();
   });
+
+  describe('Milestone 4: GET /api/events & GET /api/events/search', () => {
+  async function seedEvents() {
+    const now = Date.now();
+    const day = 24 * 60 * 60 * 1000;
+
+    await prisma.event.createMany({
+      data: [
+        {
+          eventCode: 'EVT-PAST-1',
+          name: 'Old Jazz Night',
+          venue: 'Blue Frog, Mumbai',
+          category: 'Music',
+          dateTime: new Date(now - 5 * day),
+          ticketPrice: 1000,
+          seatsAvailable: 50,
+        },
+        {
+          eventCode: 'EVT-UP-1',
+          name: 'Arijit Singh Live',
+          venue: 'JLN Stadium, Delhi',
+          category: 'Music',
+          dateTime: new Date(now + 5 * day),
+          ticketPrice: 3000,
+          seatsAvailable: 200,
+        },
+        {
+          eventCode: 'EVT-UP-2',
+          name: 'Standup Comedy Special',
+          venue: 'Canvas Laugh Club, Noida',
+          category: 'Comedy',
+          dateTime: new Date(now + 10 * day),
+          ticketPrice: 800,
+          seatsAvailable: 80,
+        },
+        {
+          eventCode: 'EVT-UP-3',
+          name: 'React & Node Summit',
+          venue: 'India Habitat Centre, Delhi',
+          category: 'Tech',
+          dateTime: new Date(now + 20 * day),
+          ticketPrice: 1500,
+          seatsAvailable: 150,
+        },
+      ],
+    });
+  }
+
+  it('GET /api/events returns only upcoming events (dateTime > now), excluding past ones', async () => {
+    await seedEvents();
+
+    const res = await request(app).get('/api/events');
+
+    expect(res.status).toBe(200);
+    expect(res.body.events).toHaveLength(3);
+    const codes = res.body.events.map((e: { eventCode: string }) => e.eventCode);
+    expect(codes).not.toContain('EVT-PAST-1');
+  });
+
+  it('GET /api/events/search filters by name, venue, and category individually', async () => {
+    await seedEvents();
+
+    const byName = await request(app).get('/api/events/search?name=arijit');
+    expect(byName.status).toBe(200);
+    expect(byName.body.events).toHaveLength(1);
+    expect(byName.body.events[0].eventCode).toBe('EVT-UP-1');
+
+    const byVenue = await request(app).get('/api/events/search?venue=Delhi');
+    expect(byVenue.status).toBe(200);
+    expect(byVenue.body.events).toHaveLength(2);
+
+    const byCategory = await request(app).get('/api/events/search?category=Comedy');
+    expect(byCategory.status).toBe(200);
+    expect(byCategory.body.events).toHaveLength(1);
+    expect(byCategory.body.events[0].eventCode).toBe('EVT-UP-2');
+  });
+
+  it('GET /api/events/search filters by startDate/endDate and minPrice/maxPrice', async () => {
+    await seedEvents();
+    const now = Date.now();
+    const day = 24 * 60 * 60 * 1000;
+
+    const startDate = new Date(now + 8 * day).toISOString();
+    const endDate = new Date(now + 15 * day).toISOString();
+
+    const byDate = await request(app).get(
+      `/api/events/search?startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`
+    );
+    expect(byDate.status).toBe(200);
+    expect(byDate.body.events).toHaveLength(1);
+    expect(byDate.body.events[0].eventCode).toBe('EVT-UP-2');
+
+    const byPrice = await request(app).get(
+      '/api/events/search?minPrice=1000&maxPrice=2000'
+    );
+    expect(byPrice.status).toBe(200);
+    expect(byPrice.body.events).toHaveLength(1);
+    expect(byPrice.body.events[0].eventCode).toBe('EVT-UP-3');
+  });
+
+  it('GET /api/events/search supports combined filters', async () => {
+    await seedEvents();
+
+    const res = await request(app).get(
+      '/api/events/search?venue=Delhi&category=Music&minPrice=2000&maxPrice=4000'
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.body.events).toHaveLength(1);
+    expect(res.body.events[0].eventCode).toBe('EVT-UP-1');
+  });
+});
 });
