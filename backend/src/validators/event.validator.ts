@@ -14,3 +14,5 @@ export const createEventSchema = z.object({
     .int('Seats must be an integer')
     .min(0, 'Seats available cannot be negative'),
 });
+
+export type CreateEventDTO = z.infer<typeof createEventSchema>;
