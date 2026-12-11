@@ -1,5 +1,18 @@
 import { z } from 'zod';
 
+const optionalNumber = z.preprocess(
+  (val) => (val === '' || val === undefined ? undefined : val),
+  z.coerce.number().min(0, 'Price cannot be negative').optional()
+);
+
+const optionalDate = z.preprocess(
+  (val) => (val === '' || val === undefined ? undefined : val),
+  z
+    .string()
+    .refine((val) => !isNaN(Date.parse(val)), { message: 'Invalid date format' })
+    .optional()
+);
+
 export const createEventSchema = z.object({
   eventCode: z.string().trim().min(1, 'Event code is required'),
   name: z.string().trim().min(1, 'Event name is required'),
@@ -15,4 +28,15 @@ export const createEventSchema = z.object({
     .min(0, 'Seats available cannot be negative'),
 });
 
+export const searchEventsSchema = z.object({
+  name: z.string().trim().optional(),
+  venue: z.string().trim().optional(),
+  category: z.string().trim().optional(),
+  startDate: optionalDate,
+  endDate: optionalDate,
+  minPrice: optionalNumber,
+  maxPrice: optionalNumber,
+});
+
 export type CreateEventDTO = z.infer<typeof createEventSchema>;
+export type SearchEventsDTO = z.infer<typeof searchEventsSchema>;

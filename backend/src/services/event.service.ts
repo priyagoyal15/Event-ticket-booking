@@ -1,17 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { eventRepository } from '../repositories/event.repository';
 import { AppError } from '../middlewares/errorHandler';
-import { CreateEventDTO } from '../validators/event.validator';
-
-export interface SearchEventsFilters {
-  name?: string;
-  venue?: string;
-  category?: string;
-  startDate?: string;
-  endDate?: string;
-  minPrice?: number;
-  maxPrice?: number;
-}
+import { CreateEventDTO, SearchEventsDTO } from '../validators/event.validator';
 
 export const eventService = {
   async createEvent(input: CreateEventDTO) {
@@ -30,7 +20,7 @@ export const eventService = {
     return eventRepository.findUpcoming();
   },
 
-  searchEvents(filters: SearchEventsFilters) {
+  searchEvents(filters: SearchEventsDTO) {
     const where: Prisma.EventWhereInput = {};
 
     if (filters.name) {
