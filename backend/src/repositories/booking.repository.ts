@@ -33,4 +33,36 @@ export const bookingRepository = {
       });
     });
   },
+
+  findByUserId(userId: number) {
+    return prisma.booking.findMany({
+      where: { userId },
+      include: { event: true },
+      orderBy: { bookedAt: 'desc' },
+    });
+  },
+
+  findById(id: number) {
+    return prisma.booking.findUnique({ where: { id } });
+  },
+
+  async cancelBookingAndRestoreSeats(
+    bookingId: number,
+    eventId: number,
+    tickets: number
+  ) {
+    return prisma.$transaction(async (tx) => {
+      const cancelledBooking = await tx.booking.update({
+        where: { id: bookingId },
+        data: { status: 'CANCELLED' },
+      });
+
+      await tx.event.update({
+        where: { id: eventId },
+        data: { seatsAvailable: { increment: tickets } },
+      });
+
+      return cancelledBooking;
+    });
+  },
 };
