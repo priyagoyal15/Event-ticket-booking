@@ -7,22 +7,26 @@ import BookingModal from '../components/BookingModal';
 
 const CATEGORIES = ['concert', 'conference', 'sports', 'theatre'];
 
-const CATEGORY_STYLES: Record<string, { gradient: string; badge: string }> = {
+const CATEGORY_MEDIA: Record<string, { image: string; fallback: string; badge: string }> = {
   concert: {
-    gradient: 'from-fuchsia-600 via-purple-600 to-indigo-600',
-    badge: 'bg-fuchsia-500/90 text-white',
+    image: '/images/concert.jpg',
+    fallback: 'from-slate-800 via-indigo-900 to-slate-900',
+    badge: 'bg-white/90 text-slate-900',
   },
   conference: {
-    gradient: 'from-blue-600 via-indigo-600 to-slate-800',
-    badge: 'bg-blue-500/90 text-white',
+    image: '/images/conference.jpg',
+    fallback: 'from-slate-800 via-blue-950 to-slate-900',
+    badge: 'bg-white/90 text-slate-900',
   },
   sports: {
-    gradient: 'from-emerald-600 via-teal-600 to-cyan-700',
-    badge: 'bg-amber-500/90 text-white',
+    image: '/images/sports.jpg',
+    fallback: 'from-slate-800 via-emerald-950 to-slate-900',
+    badge: 'bg-white/90 text-slate-900',
   },
   theatre: {
-    gradient: 'from-rose-600 via-pink-600 to-purple-700',
-    badge: 'bg-rose-500/90 text-white',
+    image: '/images/theator.jpg',
+    fallback: 'from-slate-800 via-rose-950 to-slate-900',
+    badge: 'bg-white/90 text-slate-900',
   },
 };
 
@@ -101,19 +105,23 @@ export default function EventsPage() {
     <div className="min-h-screen bg-slate-50">
       <Navbar />
 
-      {/* Hero Banner */}
-      <section className="bg-linear-to-r from-indigo-600 via-violet-600 to-purple-700 text-white pt-10 pb-20 px-4">
-        <div className="max-w-7xl mx-auto text-center">
+      {/* Hero Banner with Cover Image + Dark Overlay */}
+      <section
+        className="relative bg-linear-to-r from-slate-900 via-indigo-950 to-slate-900 bg-cover bg-center text-white pt-12 pb-22 px-4"
+        style={{ backgroundImage: "url('/images/hero.jpg')" }}
+      >
+        <div className="absolute inset-0 bg-slate-950/65" />
+        <div className="relative z-10 max-w-7xl mx-auto text-center">
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
             Discover &amp; Book Extraordinary Events
           </h1>
-          <p className="mt-2 text-indigo-100 text-sm sm:text-base max-w-xl mx-auto">
+          <p className="mt-2 text-slate-200 text-sm sm:text-base max-w-xl mx-auto">
             Find concerts, tech conferences, live sports, and theatre shows near you.
           </p>
         </div>
       </section>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-16">
+      <main className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-16">
         {/* Floating Filter Bar */}
         <form
           onSubmit={handleSearch}
@@ -229,7 +237,7 @@ export default function EventsPage() {
                 key={i}
                 className="bg-white rounded-2xl border border-slate-200 overflow-hidden animate-pulse"
               >
-                <div className="h-32 bg-slate-200" />
+                <div className="h-44 bg-slate-200" />
                 <div className="p-5 space-y-3">
                   <div className="h-5 bg-slate-200 rounded w-3/4" />
                   <div className="h-4 bg-slate-100 rounded w-1/2" />
@@ -255,9 +263,10 @@ export default function EventsPage() {
               const isSoldOut = event.seatsAvailable === 0;
               const isLowSeats = event.seatsAvailable > 0 && event.seatsAvailable <= 20;
               const isDisabled = isStarted || isSoldOut;
-              const theme = CATEGORY_STYLES[event.category.toLowerCase()] || {
-                gradient: 'from-indigo-600 to-violet-600',
-                badge: 'bg-indigo-500/90 text-white',
+              const media = CATEGORY_MEDIA[event.category.toLowerCase()] || {
+                image: '/images/concert.jpg',
+                fallback: 'from-slate-800 via-indigo-900 to-slate-900',
+                badge: 'bg-white/90 text-slate-900',
               };
 
               return (
@@ -266,27 +275,37 @@ export default function EventsPage() {
                   className="group bg-white rounded-2xl shadow-sm hover:shadow-xl hover:-translate-y-1 border border-slate-200/80 overflow-hidden flex flex-col justify-between transition-all duration-200"
                 >
                   <div>
-                    {/* Category Gradient Header */}
+                    {/* Event Cover Image */}
                     <div
-                      className={`h-28 bg-linear-to-br ${theme.gradient} p-4 flex flex-col justify-between relative overflow-hidden`}
+                      className={`h-44 bg-linear-to-br ${media.fallback} relative overflow-hidden`}
                     >
-                      <div className="flex items-center justify-between">
+                      <img
+                        src={media.image}
+                        alt={event.name}
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-linear-to-t from-slate-950/60 via-transparent to-slate-950/25" />
+
+                      <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
                         <span
-                          className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full backdrop-blur-sm ${theme.badge}`}
+                          className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full backdrop-blur-xs shadow-xs ${media.badge}`}
                         >
                           {event.category}
                         </span>
-                        <span className="text-[11px] font-mono font-semibold text-white/85 bg-black/20 px-2 py-0.5 rounded-md">
+                        <span className="text-[11px] font-mono font-semibold text-white bg-slate-950/65 px-2 py-0.5 rounded-md backdrop-blur-xs">
                           {event.eventCode}
                         </span>
                       </div>
-                      <h3 className="text-lg font-extrabold text-white line-clamp-1 drop-shadow-sm">
-                        {event.name}
-                      </h3>
                     </div>
 
                     {/* Card Body */}
                     <div className="p-5 space-y-2.5 text-sm text-slate-600">
+                      <h3 className="text-lg font-extrabold text-slate-900 line-clamp-1">
+                        {event.name}
+                      </h3>
                       <p className="flex items-center gap-2">
                         <MapPin className="w-4 h-4 text-indigo-500 shrink-0" />
                         <span className="truncate">{event.venue}</span>
