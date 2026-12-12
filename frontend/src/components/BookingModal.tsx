@@ -39,7 +39,7 @@ export default function BookingModal({ event, onClose, onSuccess }: BookingModal
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm px-4">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
         {/* Top Gradient Header */}
-        <div className="bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-5 text-white flex items-start justify-between">
+        <div className="bg-linear-to-r from-indigo-600 to-violet-600 px-6 py-5 text-white flex items-start justify-between">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">
               {event.category}
@@ -121,7 +121,7 @@ export default function BookingModal({ event, onClose, onSuccess }: BookingModal
               type="button"
               onClick={handleBook}
               disabled={loading}
-              className="flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-200 hover:from-indigo-700 hover:to-violet-700 disabled:opacity-50 cursor-pointer"
+              className="flex-1 rounded-xl bg-linear-to-r from-indigo-600 to-violet-600 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-200 hover:from-indigo-700 hover:to-violet-700 disabled:opacity-50 cursor-pointer"
             >
               {loading ? 'Booking...' : 'Confirm Booking'}
             </button>

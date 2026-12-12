@@ -102,7 +102,7 @@ export default function EventsPage() {
       <Navbar />
 
       {/* Hero Banner */}
-      <section className="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-700 text-white pt-10 pb-20 px-4">
+      <section className="bg-linear-to-r from-indigo-600 via-violet-600 to-purple-700 text-white pt-10 pb-20 px-4">
         <div className="max-w-7xl mx-auto text-center">
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
             Discover &amp; Book Extraordinary Events
@@ -185,7 +185,7 @@ export default function EventsPage() {
             <div className="sm:col-span-2 flex gap-2">
               <button
                 type="submit"
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-200 hover:from-indigo-700 hover:to-violet-700 cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-200 hover:from-indigo-700 hover:to-violet-700 cursor-pointer"
               >
                 <Search className="w-4 h-4" />
                 Search Events
@@ -268,7 +268,7 @@ export default function EventsPage() {
                   <div>
                     {/* Category Gradient Header */}
                     <div
-                      className={`h-28 bg-gradient-to-br ${theme.gradient} p-4 flex flex-col justify-between relative overflow-hidden`}
+                      className={`h-28 bg-linear-to-br ${theme.gradient} p-4 flex flex-col justify-between relative overflow-hidden`}
                     >
                       <div className="flex items-center justify-between">
                         <span
@@ -326,7 +326,7 @@ export default function EventsPage() {
                       className={`w-full py-2.5 rounded-xl text-sm font-semibold transition ${
                         isDisabled
                           ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                          : 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-200 hover:from-indigo-700 hover:to-violet-700 cursor-pointer'
+                          : 'bg-linear-to-r from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-200 hover:from-indigo-700 hover:to-violet-700 cursor-pointer'
                       }`}
                     >
                       {isStarted ? 'Event Started' : isSoldOut ? 'Sold Out' : 'Book Ticket'}
