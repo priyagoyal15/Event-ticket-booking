@@ -1,25 +1,9 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
-
-function DashboardPlaceholder() {
-  const { user, logout } = useAuth();
-  return (
-    <div className="p-8">
-      <h1 className="text-xl font-bold text-slate-800">
-        Welcome, {user?.name} ({user?.role})
-      </h1>
-      <button
-        onClick={logout}
-        className="mt-4 px-4 py-2 bg-slate-800 text-white rounded-lg cursor-pointer"
-      >
-        Logout
-      </button>
-    </div>
-  );
-}
+import EventsPage from './pages/EventsPage';
 
 export default function App() {
   return (
@@ -32,7 +16,7 @@ export default function App() {
             path="/"
             element={
               <ProtectedRoute>
-                <DashboardPlaceholder />
+                <EventsPage />
               </ProtectedRoute>
             }
           />
