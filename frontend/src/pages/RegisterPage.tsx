@@ -38,7 +38,7 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen grid lg:grid-cols-2 bg-slate-50">
       {/* Left Brand Panel */}
-      <div className="hidden lg:flex flex-col justify-between p-12 bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-950 text-white relative overflow-hidden">
+      <div className="hidden lg:flex flex-col justify-between p-12 bg-linear-to-br from-slate-950 via-indigo-950 to-violet-950 text-white relative overflow-hidden">
         <div className="absolute -top-24 -right-24 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl" />
         <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-violet-500/20 rounded-full blur-3xl" />
 
@@ -137,7 +137,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-3 text-sm font-semibold text-white shadow-md shadow-indigo-200 hover:from-indigo-700 hover:to-violet-700 disabled:opacity-50 transition cursor-pointer"
+              className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-indigo-600 to-violet-600 py-3 text-sm font-semibold text-white shadow-md shadow-indigo-200 hover:from-indigo-700 hover:to-violet-700 disabled:opacity-50 transition cursor-pointer"
             >
               <span>{loading ? 'Creating account...' : 'Create Account'}</span>
               {!loading && <ArrowRight className="w-4 h-4" />}
