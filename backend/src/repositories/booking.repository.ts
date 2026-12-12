@@ -52,17 +52,21 @@ export const bookingRepository = {
     tickets: number
   ) {
     return prisma.$transaction(async (tx) => {
-      const cancelledBooking = await tx.booking.update({
-        where: { id: bookingId },
+      const updated = await tx.booking.updateMany({
+        where: { id: bookingId, status: 'CONFIRMED' },
         data: { status: 'CANCELLED' },
       });
+
+      if (updated.count === 0) {
+        throw new AppError(400, 'Booking is already cancelled');
+      }
 
       await tx.event.update({
         where: { id: eventId },
         data: { seatsAvailable: { increment: tickets } },
       });
 
-      return cancelledBooking;
+      return tx.booking.findUniqueOrThrow({ where: { id: bookingId } });
     });
   },
 };
