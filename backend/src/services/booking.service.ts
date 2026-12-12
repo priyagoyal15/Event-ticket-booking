@@ -1,11 +1,10 @@
 import { eventRepository } from '../repositories/event.repository';
 import { bookingRepository } from '../repositories/booking.repository';
 import { AppError } from '../middlewares/errorHandler';
-import { CreateBookingDTO } from '../validators/booking.validator';
 
 export const bookingService = {
-  async bookTickets(userId: number, input: CreateBookingDTO) {
-    const event = await eventRepository.findById(input.eventId);
+  async bookTickets(userId: number, eventId: number, tickets: number) {
+    const event = await eventRepository.findById(eventId);
     if (!event) {
       throw new AppError(404, 'Event not found');
     }
@@ -14,16 +13,16 @@ export const bookingService = {
       throw new AppError(400, 'Cannot book tickets for a past event');
     }
 
-    if (event.seatsAvailable < input.seats) {
+    if (event.seatsAvailable < tickets) {
       throw new AppError(400, 'Not enough seats available');
     }
 
-    const totalPrice = event.ticketPrice * input.seats;
+    const totalPrice = event.ticketPrice * tickets;
 
     return bookingRepository.createBookingWithSeatDecrement({
       userId,
-      eventId: input.eventId,
-      seats: input.seats,
+      eventId,
+      tickets,
       totalPrice,
     });
   },
@@ -44,6 +43,10 @@ export const bookingService = {
 
     if (booking.status === 'CANCELLED') {
       throw new AppError(400, 'Booking is already cancelled');
+    }
+
+    if (booking.event.dateTime <= new Date()) {
+      throw new AppError(400, 'Cannot cancel booking after event start time');
     }
 
     return bookingRepository.cancelBookingAndRestoreSeats(

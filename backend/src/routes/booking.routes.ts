@@ -4,8 +4,7 @@ import { authMiddleware } from '../middlewares/auth.middleware';
 
 const router = Router();
 
-router.get('/my', authMiddleware, bookingController.listMyBookings);
-router.post('/', authMiddleware, bookingController.create);
-router.delete('/:id', authMiddleware, bookingController.cancel);
+router.get('/me', authMiddleware, bookingController.listMyBookings);
+router.post('/:id/cancel', authMiddleware, bookingController.cancel);
 
 export default router;

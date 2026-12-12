@@ -1,6 +1,6 @@
 import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middlewares/auth.middleware';
-import { createBookingSchema } from '../validators/booking.validator';
+import { bookEventSchema } from '../validators/booking.validator';
 import { bookingService } from '../services/booking.service';
 import { AppError } from '../middlewares/errorHandler';
 import { parsePositiveIntId } from '../utils/parseId';
@@ -16,8 +16,9 @@ export const bookingController = {
   async create(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const userId = getAuthenticatedUserId(req);
-      const data = createBookingSchema.parse(req.body);
-      const booking = await bookingService.bookTickets(userId, data);
+      const eventId = parsePositiveIntId(req.params.id, 'event ID');
+      const { tickets } = bookEventSchema.parse(req.body);
+      const booking = await bookingService.bookTickets(userId, eventId, tickets);
       return res.status(201).json({ booking });
     } catch (err) {
       return next(err);

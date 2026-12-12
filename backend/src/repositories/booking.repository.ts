@@ -5,17 +5,17 @@ export const bookingRepository = {
   async createBookingWithSeatDecrement(input: {
     userId: number;
     eventId: number;
-    seats: number;
+    tickets: number;
     totalPrice: number;
   }) {
     return prisma.$transaction(async (tx) => {
       const updated = await tx.event.updateMany({
         where: {
           id: input.eventId,
-          seatsAvailable: { gte: input.seats },
+          seatsAvailable: { gte: input.tickets },
         },
         data: {
-          seatsAvailable: { decrement: input.seats },
+          seatsAvailable: { decrement: input.tickets },
         },
       });
 
@@ -27,7 +27,7 @@ export const bookingRepository = {
         data: {
           userId: input.userId,
           eventId: input.eventId,
-          tickets: input.seats,
+          tickets: input.tickets,
           totalPrice: input.totalPrice,
         },
       });
@@ -43,7 +43,10 @@ export const bookingRepository = {
   },
 
   findById(id: number) {
-    return prisma.booking.findUnique({ where: { id } });
+    return prisma.booking.findUnique({
+      where: { id },
+      include: { event: true },
+    });
   },
 
   async cancelBookingAndRestoreSeats(

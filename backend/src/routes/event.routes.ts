@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { eventController } from '../controllers/event.controller';
+import { bookingController } from '../controllers/booking.controller';
 import { authMiddleware, adminMiddleware } from '../middlewares/auth.middleware';
 
 const router = Router();
@@ -15,5 +16,6 @@ router.post(
   adminMiddleware,
   eventController.addSeats
 );
+router.post('/:id/book', authMiddleware, bookingController.create);
 
 export default router;
