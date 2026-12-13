@@ -32,7 +32,7 @@ export default function MyBookingsPage() {
     setError('');
     try {
       setCancellingId(bookingId);
-      await api.delete(`/bookings/${bookingId}`);
+      await api.post(`/bookings/${bookingId}/cancel`, {});
       await fetchBookings();
     } catch (err) {
       if (axios.isAxiosError(err)) {
